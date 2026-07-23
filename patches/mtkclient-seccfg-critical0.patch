@@ -1,0 +1,35 @@
+diff --git a/mtkclient/Library/Hardware/seccfg.py b/mtkclient/Library/Hardware/seccfg.py
+index 0000000..0000000 100644
+--- a/mtkclient/Library/Hardware/seccfg.py
++++ b/mtkclient/Library/Hardware/seccfg.py
+@@ -81,10 +81,10 @@ class seccfgV4(metaclass=LogBase):
+     def create(self, lockflag: str = "unlock"):
+         if lockflag == "lock" and self.lock_state == 1:
+             return False, "Device is already locked"
+-        elif lockflag == "unlock" and self.lock_state == 3:
++        elif lockflag == "unlock" and self.lock_state == 3 and self.critical_lock_state == 0:
+             return False, "Device is already unlocked"
+         if lockflag == "unlock":
+             self.lock_state = 3
+-            self.critical_lock_state = 1
++            self.critical_lock_state = int(os.environ.get("MTK_SECCFG_UNLOCK_CRITICAL_STATE", "0"), 0)
+         elif lockflag == "lock":
+             self.lock_state = 1
+             self.critical_lock_state = 0
+diff --git a/mtkclient/Library/DA/xflash/extension/xflash.py b/mtkclient/Library/DA/xflash/extension/xflash.py
+index 0000000..0000000 100644
+--- a/mtkclient/Library/DA/xflash/extension/xflash.py
++++ b/mtkclient/Library/DA/xflash/extension/xflash.py
+@@ -557,6 +557,11 @@ class XFlashExt(metaclass=LogBase):
+         ret, writedata = sc_org.create(lockflag=lockflag)
+         if ret is False:
+             return False, writedata
++        dump_path = os.environ.get("R1_SECCFG_DUMP")
++        if dump_path:
++            with open(dump_path, "wb") as wf:
++                wf.write(writedata)
++            self.info(f"Wrote generated seccfg candidate to {dump_path}")
+         if self.xflash.writeflash(addr=partition.sector * self.mtk.daloader.daconfig.pagesize,
+                                   length=len(writedata),
+                                   filename=None, wdata=writedata, parttype="user", display=True):
+

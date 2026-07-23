@@ -1,0 +1,13 @@
+.DS_Store
+.venv/
+__pycache__/
+*.pyc
+*.bin
+*.img
+*.log
+*.zip
+*.tar
+*.tar.gz
+logs/
+tmp/
+
